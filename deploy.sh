@@ -12,9 +12,9 @@ step() { echo -e "\n\033[0;36m==> $1\033[0m"; }
 die()  { echo -e "\n\033[0;31m[FAILED] $1\033[0m" >&2; exit 1; }
 
 # ── 1. Build ─────────────────────────────────────────────────────────────────
-step "Building Docker image (linux/arm64)..."
+step "Building Docker image (linux/arm64, linux/amd64)..."
 sudo docker buildx build \
-  --platform linux/arm64 \
+  --platform linux/arm64,linux/amd64 \
   -t aalatyyat/visualizedsorting:latest \
   -f Dockerfile \
   . --push || die "docker build failed"
