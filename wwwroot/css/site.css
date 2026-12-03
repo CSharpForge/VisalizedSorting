@@ -17,7 +17,59 @@ input {
 }
 
 /* ─── DESIGN TOKENS ──────────────────────────────────────────────────────────── */
+/* Light is the default theme; dark applies when <html data-theme="dark">. */
 :root {
+  color-scheme: light;
+  --vs-bg: #f4f6fc;
+  --vs-surface: #ffffff;
+  --vs-card: #ffffff;
+  --vs-card-hover: #eef1fb;
+  --vs-border: #dce1f1;
+  --vs-border-light: #c6cde6;
+
+  --vs-blue: #3a68e0;
+  --vs-violet: #7a45e6;
+  --vs-gradient: linear-gradient(135deg, #3a68e0 0%, #7a45e6 100%);
+  --vs-gradient-sub: linear-gradient(
+    135deg,
+    rgba(58, 104, 224, 0.1) 0%,
+    rgba(122, 69, 230, 0.1) 100%
+  );
+  --vs-glow-blue: rgba(58, 104, 224, 0.22);
+
+  --vs-text: #15183a;
+  --vs-text-2: #484e73;
+  --vs-text-3: #6a7091;
+
+  --vs-bar-default: #aab3d9;
+  --vs-bar-compare: #f0b429;
+  --vs-bar-swap: #ec5450;
+  --vs-bar-sorted: #25b56c;
+
+  /* Readable text versions of the state colours (the bar colours are fills). */
+  --vs-compare-text: #8f5f00;
+  --vs-sorted-text: #12794a;
+  --vs-red-text: #c22f2f;
+
+  --vs-nav-bg: rgba(255, 255, 255, 0.88);
+  --vs-menu-bg: rgba(255, 255, 255, 0.99);
+  --vs-shadow: rgba(30, 40, 90, 0.16);
+  --vs-tint: rgba(21, 24, 58, 0.03);
+  --vs-tint-border: rgba(21, 24, 58, 0.08);
+  --vs-hairline: rgba(21, 24, 58, 0.07);
+  --vs-node: #e8ecfa;
+  --vs-code-text: #2d335c;
+
+  --vs-font: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --vs-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", monospace;
+
+  --vs-radius: 12px;
+  --vs-radius-sm: 8px;
+  --vs-radius-xs: 6px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
   --vs-bg: #08080f;
   --vs-surface: #0f0f1e;
   --vs-card: #16162a;
@@ -44,12 +96,18 @@ input {
   --vs-bar-swap: #f05454;
   --vs-bar-sorted: #42d97a;
 
-  --vs-font: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  --vs-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", monospace;
+  --vs-compare-text: #f5c842;
+  --vs-sorted-text: #42d97a;
+  --vs-red-text: #f07070;
 
-  --vs-radius: 12px;
-  --vs-radius-sm: 8px;
-  --vs-radius-xs: 6px;
+  --vs-nav-bg: rgba(8, 8, 15, 0.88);
+  --vs-menu-bg: rgba(15, 15, 30, 0.98);
+  --vs-shadow: rgba(0, 0, 0, 0.35);
+  --vs-tint: rgba(255, 255, 255, 0.025);
+  --vs-tint-border: rgba(255, 255, 255, 0.055);
+  --vs-hairline: rgba(255, 255, 255, 0.04);
+  --vs-node: #202044;
+  --vs-code-text: #c0c0e0;
 }
 
 /* ─── BASE ───────────────────────────────────────────────────────────────────── */
@@ -74,6 +132,11 @@ body {
 ::-webkit-scrollbar-thumb {
   background: var(--vs-border-light);
   border-radius: 3px;
+}
+
+/* The graph edge arrowhead is drawn by graphs.js with a fixed fill; follow the theme instead. */
+#graph-arrow path {
+  fill: var(--vs-border-light);
 }
 
 /* ─── UTILITY ────────────────────────────────────────────────────────────────── */
@@ -130,7 +193,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 200;
-  background: rgba(8, 8, 15, 0.88);
+  background: var(--vs-nav-bg);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--vs-border);
@@ -192,6 +255,51 @@ body {
 .vs-nav-open .vs-nav-toggle span:nth-child(3) {
   transform: translateY(-7px) rotate(-45deg);
 }
+.vs-nav-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+.vs-theme-toggle {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--vs-surface);
+  border: 1px solid var(--vs-border);
+  border-radius: var(--vs-radius-xs);
+  color: var(--vs-text);
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.vs-theme-toggle:hover {
+  border-color: var(--vs-blue);
+}
+.vs-theme-toggle:focus-visible {
+  outline: 2px solid var(--vs-blue);
+  outline-offset: 2px;
+}
+.vs-theme-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Show the icon of the theme you would switch to. */
+.vs-theme-toggle .vs-icon-sun {
+  display: none;
+}
+:root[data-theme="dark"] .vs-theme-toggle .vs-icon-sun {
+  display: block;
+}
+:root[data-theme="dark"] .vs-theme-toggle .vs-icon-moon {
+  display: none;
+}
 .vs-nav-links {
   position: absolute;
   top: calc(100% - 1px);
@@ -203,10 +311,10 @@ body {
   max-height: 0;
   overflow: hidden;
   padding: 0;
-  background: rgba(15, 15, 30, 0.98);
+  background: var(--vs-menu-bg);
   border: 0 solid var(--vs-border);
   border-radius: 0 0 var(--vs-radius-sm) var(--vs-radius-sm);
-  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 22px 50px var(--vs-shadow);
   transition:
     max-height 0.25s ease,
     padding 0.25s ease,
@@ -377,8 +485,8 @@ body {
   gap: 0.9rem;
 }
 .vs-welcome-panel-row {
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.055);
+  background: var(--vs-tint);
+  border: 1px solid var(--vs-tint-border);
   border-radius: var(--vs-radius-sm);
   padding: 1.1rem;
 }
@@ -493,7 +601,7 @@ body {
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: var(--vs-bar-compare);
+  color: var(--vs-compare-text);
   animation: vs-status-blink 1.4s ease-in-out infinite;
 }
 @keyframes vs-status-blink {
@@ -695,12 +803,12 @@ body {
 }
 .vs-badge-tree {
   background: rgba(66, 217, 122, 0.12);
-  color: var(--vs-bar-sorted);
+  color: var(--vs-sorted-text);
   border: 1px solid rgba(66, 217, 122, 0.28);
 }
 .vs-badge-graph {
   background: rgba(245, 200, 66, 0.12);
-  color: var(--vs-bar-compare);
+  color: var(--vs-compare-text);
   border: 1px solid rgba(245, 200, 66, 0.28);
 }
 .vs-badge-dp {
@@ -710,7 +818,7 @@ body {
 }
 .vs-badge-greedy {
   background: rgba(240, 84, 84, 0.12);
-  color: #f07070;
+  color: var(--vs-red-text);
   border: 1px solid rgba(240, 84, 84, 0.3);
 }
 .vs-badge-topic {
@@ -728,7 +836,7 @@ body {
 .vs-complexity-table td {
   padding: 0.375rem 0;
   font-size: 0.8rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid var(--vs-hairline);
 }
 .vs-complexity-table tr:last-child td {
   border-bottom: none;
@@ -880,7 +988,7 @@ body {
 }
 .vs-tree-node circle,
 .vs-tree-node rect {
-  fill: #202044;
+  fill: var(--vs-node);
   stroke: var(--vs-border-light);
   stroke-width: 2;
 }
@@ -987,7 +1095,7 @@ body {
   stroke-width: 4;
 }
 .vs-graph-node circle {
-  fill: #202044;
+  fill: var(--vs-node);
   stroke: var(--vs-border-light);
   stroke-width: 2;
 }
@@ -1059,7 +1167,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #202044;
+  background: var(--vs-node);
   border: 1px solid var(--vs-border-light);
   border-radius: 6px;
   color: var(--vs-text);
@@ -1115,7 +1223,7 @@ body {
   flex-direction: column;
   justify-content: space-between;
   gap: 0.65rem;
-  background: #202044;
+  background: var(--vs-node);
   border: 1px solid var(--vs-border-light);
   border-radius: var(--vs-radius-sm);
   padding: 0.9rem;
@@ -1176,7 +1284,7 @@ body {
   flex-direction: column;
   justify-content: space-between;
   gap: 0.6rem;
-  background: #202044;
+  background: var(--vs-node);
   border: 1px solid var(--vs-border-light);
   border-radius: var(--vs-radius-sm);
   padding: 0.85rem;
@@ -1256,7 +1364,7 @@ body {
   display: grid;
   gap: 0.85rem;
   padding: 0.9rem;
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--vs-tint);
   border: 1px solid var(--vs-border);
   border-radius: var(--vs-radius-sm);
 }
@@ -1299,7 +1407,7 @@ body {
 .vs-input-error {
   min-height: 1.15rem;
   margin: 0;
-  color: var(--vs-bar-swap);
+  color: var(--vs-red-text);
   font-size: 0.8rem;
   line-height: 1.45;
 }
@@ -1445,7 +1553,7 @@ body {
   overflow-wrap: anywhere;
 }
 .vs-complexity-val-worst {
-  color: #f07070 !important;
+  color: var(--vs-red-text) !important;
 }
 
 .vs-info-card {
@@ -1473,7 +1581,7 @@ body {
   font-family: var(--vs-mono);
   font-size: 0.76rem;
   line-height: 1.75;
-  color: #c0c0e0;
+  color: var(--vs-code-text);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   overflow-x: auto;

@@ -1,4 +1,33 @@
 (() => {
+  const KEY = "vs:theme";
+  const root = document.documentElement;
+  const button = document.querySelector("[data-theme-toggle]");
+  if (!button) return;
+
+  function apply(theme) {
+    root.dataset.theme = theme;
+    button.setAttribute(
+      "aria-label",
+      theme === "dark" ? "Switch to light theme" : "Switch to dark theme",
+    );
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", theme === "dark" ? "#08080f" : "#ffffff");
+  }
+
+  apply(root.dataset.theme === "dark" ? "dark" : "light");
+
+  button.addEventListener("click", () => {
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    apply(next);
+    try {
+      localStorage.setItem(KEY, next);
+    } catch (e) {
+      /* private mode: the choice just will not persist */
+    }
+  });
+})();
+
+(() => {
   const nav = document.querySelector("[data-vs-nav]");
   if (!nav) return;
 

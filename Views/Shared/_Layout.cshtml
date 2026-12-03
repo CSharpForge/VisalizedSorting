@@ -3,6 +3,19 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+        // Light is the default; apply a theme the visitor chose before first paint to avoid a flash.
+        (function () {
+            var t = "light";
+            try {
+                var s = localStorage.getItem("vs:theme");
+                if (s === "light" || s === "dark") t = s;
+            } catch (e) {}
+            document.documentElement.dataset.theme = t;
+            if (t === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#08080f");
+        })();
+    </script>
     <title>@ViewData["Title"]</title>
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
