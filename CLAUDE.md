@@ -11,7 +11,7 @@ node --test test/algorithm-core.test.js    # Run the JS test suite (pass the fil
 node --test --test-name-pattern="<name>" test/algorithm-core.test.js   # Run a single test
 npx prettier . --write                      # Format (run after code changes, before graphify update)
 graphify update .                           # Refresh the knowledge graph after code changes (AST-only, no API cost)
-./deploy.sh                                 # Build linux/arm64,amd64 Docker image, push, rolling-restart on k3s
+./deploy.sh                                 # Build linux/amd64,arm64 Docker image, push to Docker Hub, update the container on the home server, verify
 ```
 
 There is no package.json; tests use Node's built-in `node:test` runner against the CommonJS export of `algorithm-core.js`.
@@ -24,7 +24,7 @@ ASP.NET Core MVC app (`VisualizedAlgorithms`, net10.0) that visualizes algorithm
 - **Algorithm engine**: `wwwroot/js/algorithm-core.js` is the single source of truth for algorithm logic. It is a UMD-style module (attaches `AlgorithmCore` to `window` in the browser, exports via `module.exports` for Node tests) exposing `sorting`, `dp`, `greedy`, `graphs`, `trees`, `topics`, and `util`. Algorithm runners return step/frame data that the page scripts render — keep algorithm logic here, not in page scripts, so it stays testable in Node.
 - **Page scripts** (`wwwroot/js/`): each topic view loads one renderer via its `Scripts` section — `site.js` (Sorting), `graphs.js`, `dynamic-programming.js`, `greedy.js`, `search-trees.js` (Trees), and `textbook-sections.js` (shared by Heaps, Strings, DivideConquer, Geometry, SearchingHashing). `_Layout.cshtml` loads `algorithm-core.js` and `site-shell.js` globally.
 - **Tests**: `test/algorithm-core.test.js` exercises `AlgorithmCore` directly (sorting correctness, tree invariants like AVL balance, etc.). New algorithm behavior added to `algorithm-core.js` should get coverage here.
-- **Deployment**: multi-stage `Dockerfile` (SDK build on `$BUILDPLATFORM`, aspnet 10.0 runtime, port 8080/8081) built for `linux/arm64,linux/amd64`, pushed as `aalatyyat/visualizedsorting:latest`, and rolled out to a k3s cluster by `deploy.sh`.
+- **Deployment**: multi-stage `Dockerfile` (SDK build on `$BUILDPLATFORM`, aspnet 10.0 runtime, port 8080/8081) built for `linux/amd64,linux/arm64`, pushed as `aalatyyat/visualizedsorting:latest`, and rolled out by `deploy.sh` to the `visualizedsorting` service of the compose project in `/opt/nginx-proxy` on 192.168.0.200 (behind Nginx Proxy Manager; Watchtower also polls every 30 min). There is no k3s cluster any more.
 
 ## graphify
 
